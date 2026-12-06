@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>مُساعد كيو الذكي للتوفير (نسخة تجريبية)</title>
+  <style>
+    :root {
+      --navy-900: #0B1F33;
+      --navy-800: #0F2942;
+      --navy-700: #163B5E;
+      --emerald-600: #059669;
+      --emerald-500: #10B981;
+      --emerald-100: #D1FAE5;
+      --emerald-50: #ECFDF5;
+      --bg-page: #F4F7FA;
+      --bg-card: #FFFFFF;
+      --text-main: #0F2942;
+      --text-muted: #52657A;
+      --border-light: #E2E8F0;
+      --shadow-sm: 0 2px 8px rgba(15, 41, 66, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 41, 66, 0.08);
+      --shadow-emerald: 0 8px 20px rgba(16, 185, 129, 0.28);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Tahoma', 'Geeza Pro', 'Noto Naskh Arabic', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(16, 185, 129, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 90% 85%, rgba(15, 41, 66, 0.06) 0%, transparent 45%);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 14px 28px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    /* Header */
+    .hero-card {
+      background: linear-gradient(145deg, var(--navy-900) 0%, var(--navy-700) 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: -40px;
+      left: -40px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.14);
+      pointer-events: none;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      bottom: -35px;
+      right: -35px;
+      width: 110px;
+      height: 110px;
+      border-radius: 28px;
+      transform: rotate(25deg);
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: #ECFDF5;
+      backdrop-filter: blur(4px);
+    }
+
+    .brand-logo-box {
+      width: 24px;
+      height: 24px;
+      background: var(--emerald-500);
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.9rem;
+      color: #FFFFFF;
+      letter-spacing: 0;
+    }
+
+    .hero-title {
+      font-size: 1.38rem;
+      font-weight: 800;
+      line-height: 1.4;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-desc {
+      font-size: 0.93rem;
+      color: #D7E3F0;
+      line-height: 1.65;
+      max-width: 420px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Main Panel */
+    .panel {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--navy-800);
+      color: #FFFFFF;
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy-800);
+    }
+
+    /* Category Grid */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .cat-btn {
+      appearance: none;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      font-family: inherit;
+      color: var(--navy-800);
+      text-align: center;
+      position: relative;
+    }
+
+    .cat-btn:hover {
+      border-color: var(--emerald-500);
+      background: #FAFFFD;
+    }
+
+    .cat-btn.active {
+      border-color: var(--emerald-600);
+      background: var(--emerald-50);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.14);
+    }
+
+    .cat-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #F1F5F9;
+      color: var(--navy-700);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.22s ease;
+    }
+
+    .cat-btn.active .cat-icon {
+      background: var(--emerald-500);
+      color: #FFFFFF;
+      transform: scale(1.05);
+    }
+
+    .cat-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .cat-check {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--emerald-600);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: all 0.2s ease;
+    }
+
+    .cat-btn.active .cat-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Budget Grid */
+    .budget-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .budget-btn {
+      appearance: none;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 13px 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--navy-800);
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .budget-btn small {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .budget-btn:hover {
+      border-color: var(--navy-700);
+    }
+
+    .budget-btn.active {
+      background: var(--navy-800);
+      border-color: var(--navy-800);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(15, 41, 66, 0.22);
+    }
+
+    .budget-btn.active small {
+      color: var(--emerald-100);
+    }
+
+    /* Main CTA Button */
+    .generate-btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      background: linear-gradient(135deg, var(--emerald-500) 0%, var(--emerald-600) 100%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-emerald);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .generate-btn:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    .generate-btn:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    /* Loading State */
+    .loading-box {
+      display: none;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 26px 18px;
+      text-align: center;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .loading-box.visible {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .spinner-ring {
+      width: 40px;
+      height: 40px;
+      border: 3.5px solid var(--emerald-100);
+      border-top-color: var(--emerald-600);
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      animation: spin 0.75s linear infinite;
+    }
+
+    .loading-text {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--navy-800);
+    }
+
+    /* Results Section */
+    .results-section {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .results-section.visible {
+      display: flex;
+      animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .results-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .results-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1.5px dashed var(--border-light);
+    }
+
+    .results-heading {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy-800);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .results-tag {
+      background: var(--emerald-50);
+      color: var(--emerald-600);
+      border: 1px solid var(--emerald-100);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* Product List */
+    .product-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .product-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: #F8FAFC;
+      border: 1px solid #EDF2F7;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: itemReveal 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .product-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .product-bullet {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      color: var(--emerald-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .product-details {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .product-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy-800);
+      line-height: 1.4;
+    }
+
+    .product-unit {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .product-prices {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+
+    .price-offer {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--emerald-600);
+      white-space: nowrap;
+    }
+
+    .price-old {
+      font-size: 0.75rem;
+      color: #94A3B8;
+      text-decoration: line-through;
+      white-space: nowrap;
+    }
+
+    /* Summary Box */
+    .summary-card {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      color: #FFFFFF;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .summary-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .summary-block.savings {
+      border-right: 1px solid rgba(255, 255, 255, 0.16);
+      padding-right: 12px;
+    }
+
+    .summary-label {
+      font-size: 0.78rem;
+      color: #CBD5E1;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .summary-value {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .summary-block.savings .summary-value {
+      color: #34D399;
+    }
+
+    /* WhatsApp Button */
+    .whatsapp-btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      background: #16A34A;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      text-decoration: none;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+      transition: background 0.2s ease, transform 0.18s ease;
+    }
+
+    .whatsapp-btn:hover {
+      background: #15803D;
+      transform: translateY(-1px);
+    }
+
+    .whatsapp-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Footer */
+    .app-footer {
+      text-align: center;
+      padding: 14px 8px 4px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: auto;
+    }
+
+    /* Animations */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes itemReveal {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 380px) {
+      .hero-title { font-size: 1.22rem; }
+      .category-grid { gap: 8px; }
+      .cat-btn { padding: 12px 8px; }
+      .summary-card { grid-template-columns: 1fr; }
+      .summary-block.savings {
+        border-right: none;
+        padding-right: 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+        padding-top: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- الواجهة الرئيسية -->
+    <header class="hero-card">
+      <div class="brand-badge">
+        <span class="brand-logo-box">Q</span>
+        <span>متاجر كيو للعروض والسلع الاستهلاكية</span>
+      </div>
+      <h1 class="hero-title">مُساعد كيو الذكي للتوفير (نسخة تجريبية)</h1>
+      <p class="hero-desc">وداعًا لورقة المقاضي.. حدد ميزانيتك ودع الذكاء الاصطناعي يرتب لك أقوى سلة عروض!</p>
+    </header>
+
+    <!-- خطوات التفاعل -->
+    <main class="panel">
+      <!-- الخطوة 1: الفئة -->
+      <section aria-labelledby="step1-title">
+        <div class="step-header">
+          <span class="step-num">1</span>
+          <h2 id="step1-title" class="step-title">اختر الفئة المناسبة لاحتياجك</h2>
+        </div>
+
+        <div class="category-grid" id="categoryGrid">
+          <button type="button" class="cat-btn active" data-category="groceries" aria-pressed="true">
+            <span class="cat-check" aria-hidden="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <span class="cat-icon" aria-hidden="true">
+              <!-- سلة تسوق هندسية -->
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 10h14l-1.5 9h-11z"></path>
+                <path d="M8 10l4-6 4 6"></path>
+                <line x1="10" y1="14" x2="10" y2="16"></line>
+                <line x1="14" y1="14" x2="14" y2="16"></line>
+              </svg>
+            </span>
+            <span class="cat-label">مقاضي البيت الأساسية</span>
+          </button>
+
+          <button type="button" class="cat-btn" data-category="camping" aria-pressed="false">
+            <span class="cat-check" aria-hidden="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <span class="cat-icon" aria-hidden="true">
+              <!-- خيمة ونبتة -->
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 20h18"></path>
+                <path d="M12 4L4 20h16L12 4z"></path>
+                <path d="M12 13v7"></path>
+              </svg>
+            </span>
+            <span class="cat-label">لوازم الرحلات والبر</span>
+          </button>
+
+          <button type="button" class="cat-btn" data-category="care" aria-pressed="false">
+            <span class="cat-check" aria-hidden="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <span class="cat-icon" aria-hidden="true">
+              <!-- عبوة بخاخ ونجمات لمعان -->
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.5 3.5L17 8l-3.5 1.5L12 13l-1.5-3.5L7 8l3.5-1.5L12 3z"></path>
+                <path d="M18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9L18 14z"></path>
+                <path d="M6 15l.7 1.6L8.3 17l-1.6.7L6 19.3l-.7-1.6L3.7 17l1.6-.7L6 15z"></path>
+              </svg>
+            </span>
+            <span class="cat-label">العناية والمنظفات</span>
+          </button>
+
+          <button type="button" class="cat-btn" data-category="car" aria-pressed="false">
+            <span class="cat-check" aria-hidden="true">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <span class="cat-icon" aria-hidden="true">
+              <!-- أيقونة سيارة هندسية -->
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 17H3v-5l2-5h14l2 5v5h-2"></path>
+                <circle cx="7.5" cy="17.5" r="2.5"></circle>
+                <circle cx="16.5" cy="17.5" r="2.5"></circle>
+                <line x1="10" y1="17" x2="14" y2="17"></line>
+                <line x1="4" y1="12" x2="20" y2="12"></line>
+              </svg>
+            </span>
+            <span class="cat-label">مستلزمات السيارة</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- الخطوة 2: الميزانية -->
+      <section aria-labelledby="step2-title">
+        <div class="step-header">
+          <span class="step-num">2</span>
+          <h2 id="step2-title" class="step-title">حدد ميزانيتك المقترحة</h2>
+        </div>
+
+        <div class="budget-grid" id="budgetGrid">
+          <button type="button" class="budget-btn" data-budget="50" aria-pressed="false">
+            <span>50 ريال</span>
+            <small>سلة سريعة</small>
+          </button>
+          <button type="button" class="budget-btn active" data-budget="100" aria-pressed="true">
+            <span>100 ريال</span>
+            <small>الأكثر طلبًا</small>
+          </button>
+          <button type="button" class="budget-btn" data-budget="200" aria-pressed="false">
+            <span>200 ريال</span>
+            <small>توفير عائلي</small>
+          </button>
+        </div>
+      </section>
+
+      <!-- الخطوة 3: زر التوليد -->
+      <button type="button" class="generate-btn" id="generateBtn">
+        <span>✨ اقترح لي سلة التوفير الآن</span>
+      </button>
+    </main>
+
+    <!-- مؤشر التحليل الذكي -->
+    <div class="loading-box" id="loadingBox" role="status" aria-live="polite">
+      <div class="spinner-ring" aria-hidden="true"></div>
+      <p class="loading-text">جاري اختيار أقوى عروض كيو المناسبة لميزانيتك...</p>
+    </div>
+
+    <!-- النتيجة الذكية -->
+    <section class="results-section" id="resultsSection" aria-live="polite">
+      <div class="results-card">
+        <div class="results-top">
+          <h3 class="results-heading">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+              <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+            <span>سلتك الذكية من كيو</span>
+          </h3>
+          <span class="results-tag" id="resultsMetaTag"></span>
+        </div>
+
+        <ul class="product-list" id="productList"></ul>
+
+        <!-- بطاقة الملخص -->
+        <div class="summary-card">
+          <div class="summary-block">
+            <span class="summary-label">إجمالي السلة</span>
+            <span class="summary-value" id="totalPriceEl">0.00 ريال</span>
+          </div>
+          <div class="summary-block savings">
+            <span class="summary-label">المبلغ الذي وفّرته بفضل عروض كيو</span>
+            <span class="summary-value" id="totalSavingsEl">0.00 ريال</span>
+          </div>
+        </div>
+
+        <!-- زر الواتساب -->
+        <a href="#" target="_blank" rel="noopener noreferrer" class="whatsapp-btn" id="whatsappBtn">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
+          <span>إرسال القائمة عبر واتساب لتجهيزها</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- التذييل -->
+    <footer class="app-footer">
+      نموذج تسويقي تفاعلي (Demo) - إعداد وتطوير: علي قائد
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const CATEGORY_NAMES = {
+        groceries: "مقاضي البيت الأساسية",
+        camping: "لوازم الرحلات والبر",
+        care: "العناية والمنظفات",
+        car: "مستلزمات السيارة"
+      };
+
+      const BASKETS_DB = {
+        groceries: {
+          50: [
+            { name: "أرز بسمتي كيو الفاخر", unit: "2 كجم", offer: 16.95, original: 23.50 },
+            { name: "زيت طبخ نباتي نقي", unit: "1.5 لتر", offer: 12.80, original: 17.90 },
+            { name: "سكر أبيض ناعم", unit: "2 كجم", offer: 5.80, original: 8.25 },
+            { name: "معجون طماطم مركز", unit: "4 علب × 135 جم", offer: 4.95, original: 7.50 },
+            { name: "مكرونة إيطالية متنوعة", unit: "2 عبوة × 400 جم", offer: 5.50, original: 8.00 },
+            { name: "حليب طويل الأجل كامل الدسم", unit: "1 لتر", offer: 3.80, original: 5.50 }
+          ],
+          100: [
+            { name: "أرز بسمتي هندي درجة أولى", unit: "5 كجم", offer: 34.95, original: 48.00 },
+            { name: "زيت دوار الشمس الصافي", unit: "2 × 1.5 لتر", offer: 24.80, original: 35.00 },
+            { name: "حليب مجفف كامل الدسم", unit: "900 جم", offer: 19.95, original: 28.50 },
+            { name: "معجون طماطم فاخر", unit: "8 علب × 135 جم", offer: 8.90, original: 13.50 },
+            { name: "سكر ناعم نقي", unit: "2 كجم", offer: 5.80, original: 8.25 },
+            { name: "مكرونة سباغيتي وخواتم", unit: "2 عبوة × 400 جم", offer: 4.80, original: 7.50 }
+          ],
+          200: [
+            { name: "أرز بسمتي عنبر طويل الحبة", unit: "10 كجم", offer: 62.90, original: 84.00 },
+            { name: "حليب مجفف عائلي كامل الدسم", unit: "1.8 كجم", offer: 38.95, original: 54.00 },
+            { name: "زيت ذرة نقي للطبخ", unit: "2 × 1.5 لتر", offer: 27.80, original: 39.00 },
+            { name: "قهوة عربية محمصة بالهيل", unit: "عبوة التوفير 500 جم", offer: 21.90, original: 31.00 },
+            { name: "زيت زيتون بكر ممتاز", unit: "500 مل", offer: 18.50, original: 26.50 },
+            { name: "سكر أبيض ناعم", unit: "5 كجم", offer: 12.95, original: 18.00 },
+            { name: "شاي أسود فاخر", unit: "100 كيس", offer: 11.80, original: 16.50 },
+            { name: "معجون طماطم مركز", unit: "4 علب × 135 جم", offer: 4.95, original: 7.50 }
+          ]
+        },
+        camping: {
+          50: [
+            { name: "فحم شواء سريع الاشتعال", unit: "3 كجم", offer: 14.50, original: 21.00 },
+            { name: "مياه شرب نقية للرحلات", unit: "كرتون 24 × 330 مل", offer: 9.95, original: 14.00 },
+            { name: "طقم أطباق وأكواب ورقية", unit: "50 قطعة", offer: 8.90, original: 13.50 },
+            { name: "قفازات شواء وحماية حرارية", unit: "زوج متين", offer: 6.90, original: 10.50 },
+            { name: "مكعبات إشعال آمنة", unit: "24 مكعب", offer: 4.80, original: 7.50 },
+            { name: "مناديل مبللة معقمة للرحلات", unit: "عبوة اقتصادية", offer: 4.50, original: 7.00 }
+          ],
+          100: [
+            { name: "حافظة ثلج صلبة للرحلات", unit: "سعة 10 لتر", offer: 34.50, original: 49.00 },
+            { name: "حطب سمر أفريقي مجفف", unit: "10 كجم", offer: 28.90, original: 39.00 },
+            { name: "كشاف LED قابل للشحن", unit: "مقاوم للماء والغبار", offer: 16.80, original: 25.00 },
+            { name: "فحم نباتي طبيعي للشواء", unit: "3 كجم", offer: 11.95, original: 17.50 },
+            { name: "أدوات مائدة + أكياس نفايات سميكة", unit: "طقم رحلات متكامل", offer: 7.60, original: 11.50 }
+          ],
+          200: [
+            { name: "موقد غاز رحلات متنقل", unit: "مع حقيبة حمل صلبة", offer: 54.90, original: 79.00 },
+            { name: "كرسي رحلات قابل للطي", unit: "هيكل فولاذي متين", offer: 44.95, original: 65.00 },
+            { name: "حافظة مشروبات حرارية ستانلس", unit: "سعة 2 لتر", offer: 36.50, original: 52.00 },
+            { name: "بساط جلسات برية مقاوم للماء", unit: "مقاس 2×3 متر", offer: 29.90, original: 44.00 },
+            { name: "عبوات غاز للموقد المتنقل", unit: "4 عبوات", offer: 18.80, original: 26.00 },
+            { name: "مصباح تخييم شمسي + أسياخ شواء", unit: "طقم عملي", offer: 14.50, original: 22.00 }
+          ]
+        },
+        care: {
+          50: [
+            { name: "مسحوق غسيل أوتوماتيك", unit: "1.5 كجم", offer: 14.95, original: 22.00 },
+            { name: "مطهر ومعقم أرضيات متعدد", unit: "1.5 لتر", offer: 9.90, original: 14.50 },
+            { name: "سائل جلي صحون برائحة الليمون", unit: "1 لتر", offer: 8.80, original: 13.00 },
+            { name: "مناديل وجه ناعمة", unit: "5 علب × 150 منديل", offer: 8.50, original: 12.50 },
+            { name: "منظف زجاج وأسطح بخاخ", unit: "750 مل", offer: 5.80, original: 9.00 },
+            { name: "إسفنج جلي متين", unit: "عبوة 6 قطع", offer: 1.80, original: 3.50 }
+          ],
+          100: [
+            { name: "جل غسيل ملابس مركز للملون", unit: "3 لتر", offer: 29.90, original: 44.00 },
+            { name: "مطهر أرضيات ومزيل روائح", unit: "3 لتر", offer: 16.50, original: 24.00 },
+            { name: "منعم أقمشة برائحة النسيم", unit: "2 لتر", offer: 15.80, original: 23.50 },
+            { name: "شامبو عناية يومية بالفيتامينات", unit: "700 مل", offer: 14.95, original: 22.00 },
+            { name: "سائل غسيل أيدي مرطب", unit: "2 عبوة × 500 مل", offer: 11.80, original: 17.50 },
+            { name: "مناديل رول للمطبخ فائقة الامتصاص", unit: "6 رولات", offer: 10.50, original: 15.50 }
+          ],
+          200: [
+            { name: "مسحوق غسيل عائلي أوتوماتيك", unit: "7 كجم", offer: 54.90, original: 79.00 },
+            { name: "أقراص غسالة أطباق الكل في واحد", unit: "40 قرص", offer: 38.80, original: 56.00 },
+            { name: "طقم العناية (شامبو + بلسم + غسول)", unit: "3 عبوات كبيرة", offer: 34.95, original: 51.00 },
+            { name: "مناديل وجه فاخرة", unit: "كرتون 20 علبة", offer: 26.90, original: 38.00 },
+            { name: "معجون أسنان حماية متكاملة", unit: "3 عبوات", offer: 16.50, original: 24.50 },
+            { name: "معطر جو أوتوماتيكي مع عبوة تعبئة", unit: "طقم متكامل", offer: 13.90, original: 21.50 },
+            { name: "مبيض ومزيل بقع للملابس البيضاء", unit: "3 لتر", offer: 13.80, original: 20.00 }
+          ]
+        },
+        car: {
+          50: [
+            { name: "شامبو غسيل سيارات بالشمع اللامع", unit: "1 لتر", offer: 14.80, original: 22.00 },
+            { name: "بخاخ منظف وملمع طبلون السيارة", unit: "500 مل", offer: 11.50, original: 17.00 },
+            { name: "مناشف مايكروفايبر فائقة النعومة", unit: "3 قطع", offer: 9.95, original: 15.00 },
+            { name: "معطر سيارة برائحة العود والمسك", unit: "طويل الأمد", offer: 7.90, original: 12.50 },
+            { name: "سائل مساحات زجاج أمامي مركز", unit: "1 لتر", offer: 5.40, original: 8.50 }
+          ],
+          100: [
+            { name: "شاحن سيارة سريع بمنفذين", unit: "USB-C + USB-A", offer: 24.90, original: 37.00 },
+            { name: "طقم عناية داخلي (مقاعد + طبلون)", unit: "عبوتان + إسفنجة", offer: 22.50, original: 33.00 },
+            { name: "حامل جوال مغناطيسي ثابت", unit: "لفتحة التكييف", offer: 18.80, original: 28.00 },
+            { name: "مظلة شمسية عاكسة للزجاج الأمامي", unit: "قابلة للطي", offer: 17.40, original: 26.00 },
+            { name: "ملمع إطارات وجنوط بخاخ", unit: "600 مل", offer: 15.95, original: 23.50 }
+          ],
+          200: [
+            { name: "منفاخ هواء رقمي للإطارات", unit: "يعمل على ولاعة السيارة", offer: 68.90, original: 98.00 },
+            { name: "مكنسة سيارة محمولة عالية الشفط", unit: "مع فوهات متعددة", offer: 49.95, original: 74.00 },
+            { name: "طقم دعاسات أرضية مطاطية", unit: "4 قطع مقاومة للأوساخ", offer: 32.50, original: 48.00 },
+            { name: "كابلات اشتراك بطارية نحاسية سميكة", unit: "طول 3 متر", offer: 28.80, original: 42.00 },
+            { name: "حقيبة طوارئ وصيانة مصغرة + قفازات", unit: "متكاملة", offer: 19.40, original: 29.00 }
+          ]
+        }
+      };
+
+      let selectedCategory = "groceries";
+      let selectedBudget = 100;
+      let timerId = null;
+
+      const categoryButtons = document.querySelectorAll(".cat-btn");
+      const budgetButtons = document.querySelectorAll(".budget-btn");
+      const generateBtn = document.getElementById("generateBtn");
+      const loadingBox = document.getElementById("loadingBox");
+      const resultsSection = document.getElementById("resultsSection");
+      const resultsMetaTag = document.getElementById("resultsMetaTag");
+      const productList = document.getElementById("productList");
+      const totalPriceEl = document.getElementById("totalPriceEl");
+      const totalSavingsEl = document.getElementById("totalSavingsEl");
+      const whatsappBtn = document.getElementById("whatsappBtn");
+
+      // اختيار الفئة
+      categoryButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          categoryButtons.forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-pressed", "false");
+          });
+          btn.classList.add("active");
+          btn.setAttribute("aria-pressed", "true");
+          selectedCategory = btn.dataset.category;
+        });
+      });
+
+      // اختيار الميزانية
+      budgetButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          budgetButtons.forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-pressed", "false");
+          });
+          btn.classList.add("active");
+          btn.setAttribute("aria-pressed", "true");
+          selectedBudget = Number(btn.dataset.budget);
+        });
+      });
+
+      // تنسيق السعر بالريال والهللة
+      function formatPrice(value) {
+        return value.toFixed(2) + " ريال";
+      }
+
+      // توليد وعرض السلة
+      function renderBasket() {
+        const items = BASKETS_DB[selectedCategory][selectedBudget] || [];
+        const categoryTitle = CATEGORY_NAMES[selectedCategory];
+
+        resultsMetaTag.textContent = `${categoryTitle} • ${selectedBudget} ريال`;
+        productList.innerHTML = "";
+
+        let totalOffer = 0;
+        let totalOriginal = 0;
+
+        items.forEach((item, index) => {
+          totalOffer += item.offer;
+          totalOriginal += item.original;
+
+          const li = document.createElement("li");
+          li.className = "product-item";
+          li.style.animationDelay = `${index * 0.06}s`;
+
+          li.innerHTML = `
+            <div class="product-info">
+              <span class="product-bullet" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                  <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                </svg>
+              </span>
+              <div class="product-details">
+                <span class="product-name">${item.name}</span>
+                <span class="product-unit">${item.unit}</span>
+              </div>
+            </div>
+            <div class="product-prices">
+              <span class="price-offer">${formatPrice(item.offer)}</span>
+              <span class="price-old">${formatPrice(item.original)}</span>
+            </div>
+          `;
+
+          productList.appendChild(li);
+        });
+
+        const totalSavings = Math.max(0, totalOriginal - totalOffer);
+        totalPriceEl.textContent = formatPrice(totalOffer);
+        totalSavingsEl.textContent = formatPrice(totalSavings);
+
+        // تجهيز رسالة واتساب احترافية
+        const lines = items.map((item, idx) =>
+          `${idx + 1}. ${item.name} (${item.unit}) — ${formatPrice(item.offer)}`
+        );
+
+        const waMessage = [
+          "مرحبًا متجر كيو (Q)،",
+          "أرغب بتجهيز سلة التوفير المقترحة التالية:",
+          "",
+          `▪️ الفئة: ${categoryTitle}`,
+          `▪️ الميزانية المحددة: ${selectedBudget} ريال`,
+          "",
+          "📋 قائمة المنتجات:",
+          ...lines,
+          "",
+          `✅ إجمالي السلة: ${formatPrice(totalOffer)}`,
+          `🌿 المبلغ الذي وفّرته بفضل عروض كيو: ${formatPrice(totalSavings)}`
+        ].join("\n");
+
+        whatsappBtn.href = `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
+
+        // إظهار النتيجة وتمرير الشاشة بسلاسة نحوها
+        loadingBox.classList.remove("visible");
+        resultsSection.classList.remove("visible");
+        void resultsSection.offsetWidth;
+        resultsSection.classList.add("visible");
+
+        resultsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      generateBtn.addEventListener("click", () => {
+        if (timerId) {
+          clearTimeout(timerId);
+        }
+
+        resultsSection.classList.remove("visible");
+        loadingBox.classList.add("visible");
+        loadingBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+        timerId = setTimeout(renderBasket, 480);
+      });
+    })();
+  </script>
+</body>
+</html>
